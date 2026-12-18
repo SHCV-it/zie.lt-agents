@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "zie-lt": {"type": "http", "url": "https://zie.lt/mcp"}
+  }
+}

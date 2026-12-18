@@ -1,0 +1,10 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.SHCV-it/zie-lt",
+  "title": "zie.lt",
+  "description": "Shorten public URLs from DE, AT, CH, LI, LU or MY. Generate QR codes and report suspicious links.",
+  "version": "1.0.0",
+  "repository": {"url": "https://github.com/SHCV-it/zie.lt-agents", "source": "github"},
+  "websiteUrl": "https://zie.lt/entwickler",
+  "remotes": [{"type": "streamable-http", "url": "https://zie.lt/mcp"}]
+}

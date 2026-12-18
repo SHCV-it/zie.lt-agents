@@ -1,0 +1,29 @@
+{
+  "openapi":"3.1.0",
+  "info":{"title":"zie.lt","version":"1.0.0","description":"Kurzlinks und QR-Codes ohne Anmeldung. Erstellung über IP-Adressen aus DE, AT, CH, LI, LU und MY. Nur öffentliche Ziele ohne Geheimnisse. Keine automatischen Wiederholungen von Schreibvorgängen. IP-Geodaten: https://db-ip.com/","contact":{"email":"team@shcv.it"},"termsOfService":"https://zie.lt/nutzungsbedingungen"},
+  "servers":[{"url":"https://zie.lt"}],
+  "security":[],
+  "paths":{
+    "/api/v1/links":{"post":{
+      "operationId":"shortenUrl","summary":"Kurzlink erstellen",
+      "requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","additionalProperties":false,"required":["url"],"properties":{"url":{"type":"string","format":"uri","maxLength":4096,"pattern":"^https?://","description":"Öffentliches Ziel ohne Zugangsdaten oder Port, maximal 4096 Byte."}}}}}},
+      "responses":{
+        "201":{"description":"Kurzlink erstellt","content":{"application/json":{"schema":{"type":"object","required":["shortUrl"],"properties":{"shortUrl":{"type":"string","format":"uri","pattern":"^https://zie\\.lt/[0-9][a-z0-9]{7}$"}}}}}},
+        "403":{"description":"Ziel gesperrt oder Region nicht zugelassen","content":{"text/plain":{"schema":{"type":"string"}},"application/json":{"schema":{"$ref":"#/components/schemas/Region"}}}},
+        "415":{"description":"JSON erforderlich"},"422":{"description":"Ungültige Adresse"},"429":{"$ref":"#/components/responses/Limit"},"503":{"description":"Dienst oder Länderprüfung nicht verfügbar","content":{"text/plain":{"schema":{"type":"string"}},"application/json":{"schema":{"$ref":"#/components/schemas/Region"}}}}
+      }
+    }},
+    "/api/v1/reports":{"post":{
+      "operationId":"reportAbuse","summary":"Verdächtigen Kurzlink melden",
+      "requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","additionalProperties":false,"required":["path","reason"],"properties":{"path":{"type":"string","pattern":"^/[0-9][a-z0-9]{7}$"},"reason":{"type":"string","enum":["phishing","malware","spam","other"]}}}}}},
+      "responses":{"202":{"description":"Meldung eingegangen","content":{"application/json":{"schema":{"type":"object","required":["reference"],"properties":{"reference":{"type":"string","pattern":"^[0-9a-f]{24}$"}}}}}},"415":{"description":"JSON erforderlich"},"422":{"description":"Ungültige Meldung"},"429":{"$ref":"#/components/responses/Limit"},"503":{"$ref":"#/components/responses/Unavailable"}}
+    }},
+    "/qr/{code}":{"parameters":[{"$ref":"#/components/parameters/Code"}],"get":{"operationId":"getQrCode","summary":"QR-Code als PNG erzeugen, ohne das Ziel zu prüfen","responses":{"200":{"description":"PNG, 512 × 512 Pixel","content":{"image/png":{}}},"404":{"$ref":"#/components/responses/Missing"},"429":{"$ref":"#/components/responses/Limit"},"503":{"$ref":"#/components/responses/Unavailable"}}}},
+    "/{code}":{"parameters":[{"$ref":"#/components/parameters/Code"}],"head":{"operationId":"inspectShortLink","summary":"Ziel ermitteln, Weiterleitungen nicht folgen","responses":{"302":{"$ref":"#/components/responses/Redirect"},"404":{"$ref":"#/components/responses/Missing"},"503":{"$ref":"#/components/responses/Unavailable"}}},"get":{"operationId":"openShortLink","summary":"Zur Zieladresse weiterleiten","responses":{"302":{"$ref":"#/components/responses/Redirect"},"404":{"$ref":"#/components/responses/Missing"},"503":{"$ref":"#/components/responses/Unavailable"}}}}
+  },
+  "components":{
+    "parameters":{"Code":{"name":"code","in":"path","required":true,"schema":{"type":"string","pattern":"^[0-9][a-z0-9]{7}$"}}},
+    "schemas":{"Region":{"type":"object","required":["error","allowed_countries","retryable"],"properties":{"error":{"type":"string","enum":["region_unknown","region_not_supported","region_unavailable"]},"allowed_countries":{"type":"array","items":{"type":"string"}},"retryable":{"type":"boolean"}}}},
+    "responses":{"Limit":{"description":"Anfragelimit erreicht","headers":{"Retry-After":{"schema":{"type":"integer"},"description":"Wartezeit in Sekunden"}}},"Missing":{"description":"Kurzlink nicht verfügbar"},"Unavailable":{"description":"Dienst vorübergehend nicht verfügbar"},"Redirect":{"description":"Nicht automatisch folgen","headers":{"Location":{"schema":{"type":"string","format":"uri"}}}}}
+  }
+}
