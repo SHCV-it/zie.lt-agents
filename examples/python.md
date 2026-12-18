@@ -1,6 +1,6 @@
 # Python 3
 
-After launch, this creates a persistent link. Use a public destination only.
+This creates a persistent link. Use a public destination only.
 
 ```python
 import http.client, json, re

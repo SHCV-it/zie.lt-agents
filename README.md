@@ -2,7 +2,7 @@
 
 REST, Agent Skills and remote MCP integrations for the German URL shortener from Internet ohne Grenzen, operated by shcv.it OÜ.
 
-**Integration preview — public deployment pending verification.** These examples target `https://zie.lt`, not a sandbox. Once available, submitting a destination creates a persistent mapping. Never send confidential links. No account or API key is required. Anyone with the short link can retrieve its destination.
+**Production service.** These examples target `https://zie.lt`, not a sandbox. Submitting a destination creates a persistent mapping. Never send confidential links. No account or API key is required. Anyone with the short link can retrieve its destination.
 
 ## Install the skill
 

@@ -1,6 +1,6 @@
 # JavaScript (Node.js 22+, ES module)
 
-After launch, this creates a persistent link. Use a public destination only.
+This creates a persistent link. Use a public destination only.
 
 ```js
 const response = await fetch('https://zie.lt/api/v1/links', {
